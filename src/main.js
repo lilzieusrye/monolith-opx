@@ -1052,8 +1052,18 @@ function initKeyboard() {
 // ============================================================================
 let frameCount = 0;
 let lastFpsStamp = performance.now();
+let lastVizRender = 0;
 
 function animationLoop(now) {
+  requestAnimationFrame(animationLoop);
+  if (document.hidden) return;
+
+  // Adaptive OLED frame cap: 30 FPS when playing/active, 15 FPS when idle (saves ~90% GPU)
+  const active = sequencer.isPlaying || recorder.isRecording || state.heldKeys.size > 0 || state.latchedNotes.size > 0;
+  const minInterval = active ? (1000 / 30) : (1000 / 15);
+  if (now - lastVizRender < minInterval) return;
+  lastVizRender = now;
+
   // 1. Render 3D WebGL2 OLED Shader
   const telem = visualizer.render(synth);
 
@@ -1089,8 +1099,6 @@ function animationLoop(now) {
     frameCount = 0;
     lastFpsStamp = now;
   }
-
-  requestAnimationFrame(animationLoop);
 }
 
 // ============================================================================

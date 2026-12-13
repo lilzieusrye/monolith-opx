@@ -329,17 +329,17 @@ void main() {
   float radial = exp(-length(p) * 1.65);
   bg += mix(vec3(0.0, 0.18, 0.42), uAccent, 0.45) * radial * (0.28 + uBass * 0.35 + uBeat * 0.25);
 
-  // Raymarch SDF Ferrofluid
+  // Raymarch SDF Ferrofluid (optimized 26-step low-GPU loop)
   float dist = 0.0;
   float hit = 0.0;
-  for (int i = 0; i < 46; i++) {
+  for (int i = 0; i < 26; i++) {
     vec3 pos = ro + rd * dist;
     float d = mapFerro(pos);
-    if (d < 0.0025) {
+    if (d < 0.004) {
       hit = 1.0;
       break;
     }
-    dist += d;
+    dist += d * 1.12;
     if (dist > 5.0) break;
   }
 
@@ -558,9 +558,9 @@ export class OledVisualizer {
 
   _initWebGL2() {
     const gl = this.canvas.getContext('webgl2', {
-      antialias: true,
+      antialias: false,
       alpha: false,
-      powerPreference: 'high-performance',
+      powerPreference: 'low-power',
     });
 
     if (!gl) {
@@ -654,7 +654,7 @@ export class OledVisualizer {
 
   resize() {
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1);
     const width = Math.max(1, Math.round(rect.width * dpr));
     const height = Math.max(1, Math.round(rect.height * dpr));
     if (this.canvas.width !== width || this.canvas.height !== height) {
