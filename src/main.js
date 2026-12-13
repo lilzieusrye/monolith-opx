@@ -1058,9 +1058,9 @@ function animationLoop(now) {
   requestAnimationFrame(animationLoop);
   if (document.hidden) return;
 
-  // Adaptive OLED frame cap: 30 FPS when playing/active, 15 FPS when idle (saves ~90% GPU)
+  // Adaptive OLED frame cap: 24 FPS when playing/active, 6 FPS when idle (near-zero iGPU load)
   const active = sequencer.isPlaying || recorder.isRecording || state.heldKeys.size > 0 || state.latchedNotes.size > 0;
-  const minInterval = active ? (1000 / 30) : (1000 / 15);
+  const minInterval = active ? (1000 / 24) : (1000 / 6);
   if (now - lastVizRender < minInterval) return;
   lastVizRender = now;
 

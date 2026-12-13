@@ -77,8 +77,8 @@ void main() {
   float skyGridY = smoothstep(0.975, 1.0, cos(uv.y * 55.0));
   col += vec3(0.05, 0.08, 0.12) * max(skyGridX, skyGridY) * 0.35 * smoothstep(0.4, 0.95, uv.y);
 
-  // Perspective 22-slice painter's algorithm from far to near
-  const int SLICES = 22;
+  // Perspective 12-slice painter's algorithm (iGPU-optimized)
+  const int SLICES = 12;
   for (int i = 0; i < SLICES; i++) {
     float fi = float(i) / float(SLICES - 1); // 0 = far, 1 = near
     float depth = mix(6.2, 1.15, fi);
@@ -201,7 +201,7 @@ void main() {
   float freqC = 5.0;
   float amp = 0.62 + uBass * 0.22 + uBeat * 0.12;
 
-  const int STEPS = 72;
+  const int STEPS = 32;
   float minDistA = 10.0;
   float minDistB = 10.0;
   vec2 prevA = vec2(0.0);
@@ -329,17 +329,17 @@ void main() {
   float radial = exp(-length(p) * 1.65);
   bg += mix(vec3(0.0, 0.18, 0.42), uAccent, 0.45) * radial * (0.28 + uBass * 0.35 + uBeat * 0.25);
 
-  // Raymarch SDF Ferrofluid (optimized 26-step low-GPU loop)
+  // Raymarch SDF Ferrofluid (iGPU-optimized 16-step loop)
   float dist = 0.0;
   float hit = 0.0;
-  for (int i = 0; i < 26; i++) {
+  for (int i = 0; i < 16; i++) {
     vec3 pos = ro + rd * dist;
     float d = mapFerro(pos);
-    if (d < 0.004) {
+    if (d < 0.008) {
       hit = 1.0;
       break;
     }
-    dist += d * 1.12;
+    dist += d * 1.25;
     if (dist > 5.0) break;
   }
 
@@ -654,7 +654,7 @@ export class OledVisualizer {
 
   resize() {
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1);
+    const dpr = 0.62;
     const width = Math.max(1, Math.round(rect.width * dpr));
     const height = Math.max(1, Math.round(rect.height * dpr));
     if (this.canvas.width !== width || this.canvas.height !== height) {
