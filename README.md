@@ -1,5 +1,10 @@
 # MONOLITH OP-X // Hardware Synth & 3D Audio Lab
 
+> **[▶ Launch Live Demo](https://lilzieusrye.github.io/monolith-opx/)** · **[More Projects](https://lilzieusrye.github.io/)**
+
+![monolith-opx preview](./preview.jpg)
+
+
 An obsessively tactile, Dieter Rams Braun × Teenage Engineering OP-1 inspired hardware synthesizer, 4-track drum machine, 16-step polyphonic sequencer, real-time 3D WebGL2 OLED FFT visualizer, and 16-bit stereo `.WAV` exporter — built with **pure Web Audio API + WebGL2** and zero external JS dependencies.
 
 ## Features
