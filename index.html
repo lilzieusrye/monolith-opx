@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MONOLITH OP-X // Hardware Synth & 3D Audio Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="studio-surface">
+    <main class="chassis" id="chassis" aria-label="MONOLITH OP-X Hardware Synthesizer">
+      <!-- Corner Machined Hex Screws -->
+      <svg class="screw screw-tl" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10.5" fill="#cbc8c0" stroke="#9d9a91" stroke-width="1.2"/>
+        <circle cx="12" cy="12" r="8.2" fill="#d9d6ce"/>
+        <polygon points="12,6.4 16.8,9.2 16.8,14.8 12,17.6 7.2,14.8 7.2,9.2" fill="#5e6066"/>
+      </svg>
+      <svg class="screw screw-tr" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10.5" fill="#cbc8c0" stroke="#9d9a91" stroke-width="1.2"/>
+        <circle cx="12" cy="12" r="8.2" fill="#d9d6ce"/>
+        <polygon points="12,6.4 16.8,9.2 16.8,14.8 12,17.6 7.2,14.8 7.2,9.2" fill="#5e6066"/>
+      </svg>
+      <svg class="screw screw-bl" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10.5" fill="#cbc8c0" stroke="#9d9a91" stroke-width="1.2"/>
+        <circle cx="12" cy="12" r="8.2" fill="#d9d6ce"/>
+        <polygon points="12,6.4 16.8,9.2 16.8,14.8 12,17.6 7.2,14.8 7.2,9.2" fill="#5e6066"/>
+      </svg>
+      <svg class="screw screw-br" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10.5" fill="#cbc8c0" stroke="#9d9a91" stroke-width="1.2"/>
+        <circle cx="12" cy="12" r="8.2" fill="#d9d6ce"/>
+        <polygon points="12,6.4 16.8,9.2 16.8,14.8 12,17.6 7.2,14.8 7.2,9.2" fill="#5e6066"/>
+      </svg>
+
+      <!-- Millimeter Silkscreen Calibration Rail -->
+      <div class="mm-ruler" aria-hidden="true">
+        <span>00</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100 MM</span>
+      </div>
+
+      <!-- 1. TOP CHASSIS HEADER -->
+      <header class="top-bar">
+        <div class="brand-cluster">
+          <div class="speaker-grille" aria-hidden="true" title="Acoustic Reference Monitor"></div>
+          <div class="brand-badge">
+            <div class="brand-title-row">
+              <span class="power-led" id="audio-led" title="Audio Engine Ready"></span>
+              <h1>MONOLITH <span>OP-X</span></h1>
+            </div>
+            <p class="brand-sub">FIELD SYNTHESIS LAB // 3D OLED AUDIO ENGINE</p>
+          </div>
+        </div>
+
+        <!-- Preset Selector Bay -->
+        <div class="module-bay preset-bay" aria-label="Preset Selector">
+          <span class="bay-label">PATCH MEMORY</span>
+          <div class="preset-controls">
+            <button type="button" class="hw-btn hw-btn-sm" id="btn-preset-prev" title="Previous Preset" aria-label="Previous Preset">&lsaquo;</button>
+            <select id="preset-select" class="preset-select" aria-label="Factory Preset"></select>
+            <button type="button" class="hw-btn hw-btn-sm" id="btn-preset-next" title="Next Preset" aria-label="Next Preset">&rsaquo;</button>
+          </div>
+        </div>
+
+        <!-- Transport & Clock Module -->
+        <div class="module-bay transport-bay" aria-label="Transport and Tempo Controls">
+          <span class="bay-label">CLOCK &amp; TRANSPORT</span>
+          <div class="transport-controls">
+            <button type="button" class="hw-btn hw-btn-play" id="btn-play" title="Play / Stop (Space)">
+              <span class="led led-mint" id="play-led"></span>
+              <span id="play-label">PLAY</span>
+              <kbd>SPC</kbd>
+            </button>
+
+            <div class="drag-readout" id="bpm-control" tabindex="0" role="spinbutton" aria-label="Tempo BPM" aria-valuemin="50" aria-valuemax="200" aria-valuenow="118" title="Drag vertically or scroll to adjust BPM">
+              <span class="readout-tag">BPM</span>
+              <span class="readout-val" id="bpm-value">118</span>
+            </div>
+
+            <div class="drag-readout" id="swing-control" tabindex="0" role="spinbutton" aria-label="Swing Percentage" aria-valuemin="0" aria-valuemax="65" aria-valuenow="8" title="Drag vertically or scroll to adjust Swing">
+              <span class="readout-tag">SWING</span>
+              <span class="readout-val" id="swing-value">08%</span>
+            </div>
+
+            <button type="button" class="hw-btn hw-btn-sm hw-btn-tap" id="btn-tap" title="Tap Tempo">TAP</button>
+          </div>
+        </div>
+
+        <!-- Tape Recorder & Master Output Module -->
+        <div class="module-bay master-bay" aria-label="WAV Recorder and Master Output">
+          <span class="bay-label">TAPE OUT &amp; MASTER</span>
+          <div class="master-controls">
+            <button type="button" class="hw-btn hw-btn-rec" id="btn-rec-wav" title="Record Live Master Audio to 16-bit WAV">
+              <span class="led led-vermilion" id="rec-led"></span>
+              <span id="rec-label">REC .WAV</span>
+              <span class="rec-timer" id="rec-timer">00:00</span>
+            </button>
+
+            <button type="button" class="hw-btn hw-btn-export" id="btn-export-loop" title="Instantly render current 4-bar loop offline to 16-bit WAV">
+              <span>4-BAR .WAV</span>
+            </button>
+
+            <div class="master-knob-wrap">
+              <div class="knob-host knob-mini" id="knob-master" data-param="master" data-color="mint" data-label="VOL"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. CENTER HARDWARE DECK -->
+      <section class="center-deck">
+        <!-- LEFT: RECESSED 3D WEBGL2 OLED SCREEN -->
+        <div class="oled-section">
+          <div class="oled-bezel" id="oled-bezel">
+            <div class="oled-viewport">
+              <canvas id="oled-canvas" aria-label="3D WebGL2 Audio-Reactive OLED Display"></canvas>
+              <div class="oled-glass-sheen" aria-hidden="true"></div>
+
+              <!-- Crisp Vector HUD Overlay -->
+              <div class="oled-hud">
+                <div class="hud-top">
+                  <div class="hud-telemetry">
+                    <span class="hud-pill hud-engine" id="hud-engine">ANALOG</span>
+                    <span class="hud-pill hud-preset" id="hud-preset">01 SHIBUYA NIGHT</span>
+                    <span class="hud-pill hud-arp" id="hud-arp">ARP OFF</span>
+                  </div>
+                  <div class="hud-actions">
+                    <div class="viz-tabs" role="tablist" aria-label="Visualizer Mode">
+                      <button type="button" class="viz-tab active" data-viz="terrain" role="tab" aria-selected="true">TERRAIN</button>
+                      <button type="button" class="viz-tab" data-viz="lissajous" role="tab" aria-selected="false">LISSAJOUS</button>
+                      <button type="button" class="viz-tab" data-viz="ferrofluid" role="tab" aria-selected="false">FERRO</button>
+                      <button type="button" class="viz-tab" data-viz="matrix" role="tab" aria-selected="false">MATRIX</button>
+                    </div>
+                    <button type="button" class="hud-fs-btn" id="btn-fullscreen-oled" title="Toggle Fullscreen OLED" aria-label="Toggle Fullscreen OLED">&#x26F6;</button>
+                  </div>
+                </div>
+
+                <div class="hud-status-toast" id="hud-toast" aria-live="polite"></div>
+
+                <div class="hud-bottom">
+                  <div class="hud-note-box">
+                    <span class="hud-micro">ACTIVE VOICES / CHORD</span>
+                    <div class="hud-note-readout">
+                      <span id="hud-chord">READY — PLAY KEYS OR PRESS SPACE</span>
+                    </div>
+                  </div>
+
+                  <div class="hud-meters">
+                    <div class="hud-beat-wrap">
+                      <span class="hud-micro">STEP</span>
+                      <span class="hud-step-num" id="hud-step">01/16</span>
+                    </div>
+                    <div class="stereo-meter" aria-label="Stereo Output Level">
+                      <div class="meter-row">
+                        <span>L</span>
+                        <div class="meter-track"><div class="meter-fill" id="meter-l"></div></div>
+                      </div>
+                      <div class="meter-row">
+                        <span>R</span>
+                        <div class="meter-track"><div class="meter-fill" id="meter-r"></div></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="oled-caption-bar">
+            <span>OLED-3D // WEBGL2 PHOSPHOR DISPLAY</span>
+            <span id="oled-fps">60 FPS // FFT 512</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: ENGINE SWITCHES + 4x2 ROTARY ENCODER MATRIX + ARP -->
+        <div class="control-deck">
+          <!-- Synth Engine Selector -->
+          <div class="engine-bar">
+            <span class="section-legend">SYNTH ENGINE</span>
+            <div class="engine-switches" role="radiogroup" aria-label="Synthesizer Engine">
+              <button type="button" class="engine-btn active" data-engine="analog" role="radio" aria-checked="true">
+                <span class="led led-vermilion"></span>
+                <span class="eng-name">ANALOG</span>
+                <span class="eng-desc">DUAL SAW</span>
+              </button>
+              <button type="button" class="engine-btn" data-engine="fm" role="radio" aria-checked="false">
+                <span class="led led-cobalt"></span>
+                <span class="eng-name">FM GLASS</span>
+                <span class="eng-desc">2-OP BELL</span>
+              </button>
+              <button type="button" class="engine-btn" data-engine="supersaw" role="radio" aria-checked="false">
+                <span class="led led-mint"></span>
+                <span class="eng-name">SUPERSAW</span>
+                <span class="eng-desc">WIDE PAD</span>
+              </button>
+              <button type="button" class="engine-btn" data-engine="acid" role="radio" aria-checked="false">
+                <span class="led led-ochre"></span>
+                <span class="eng-name">ACID 303</span>
+                <span class="eng-desc">RES PLUCK</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4x2 Color-Coded Rotary Encoder Matrix -->
+          <div class="knob-matrix" aria-label="Synthesizer and FX Rotary Encoders">
+            <div class="knob-host" id="knob-cutoff" data-param="cutoff" data-color="vermilion" data-label="CUTOFF"></div>
+            <div class="knob-host" id="knob-resonance" data-param="resonance" data-color="cobalt" data-label="RESONANCE"></div>
+            <div class="knob-host" id="knob-attack" data-param="attack" data-color="ochre" data-label="ATTACK"></div>
+            <div class="knob-host" id="knob-release" data-param="release" data-color="ochre" data-label="RELEASE"></div>
+
+            <div class="knob-host" id="knob-detune" data-param="detune" data-color="cobalt" data-label="DETUNE / FM"></div>
+            <div class="knob-host" id="knob-delay" data-param="delay" data-color="ochre" data-label="DELAY"></div>
+            <div class="knob-host" id="knob-reverb" data-param="reverb" data-color="mint" data-label="REVERB"></div>
+            <div class="knob-host" id="knob-drive" data-param="drive" data-color="vermilion" data-label="DRIVE"></div>
+          </div>
+
+          <!-- Arpeggiator & Live Overdub Strip -->
+          <div class="arp-bar">
+            <div class="arp-group">
+              <span class="section-legend">ARPEGGIATOR</span>
+              <div class="arp-controls">
+                <button type="button" class="hw-btn hw-btn-toggle" id="btn-arp-toggle">
+                  <span class="led led-cobalt" id="arp-led"></span>
+                  <span>ARP</span>
+                </button>
+                <div class="segmented-group" id="arp-mode-group" aria-label="Arpeggiator Mode">
+                  <button type="button" class="seg-btn active" data-arp-mode="up">UP</button>
+                  <button type="button" class="seg-btn" data-arp-mode="down">DOWN</button>
+                  <button type="button" class="seg-btn" data-arp-mode="ping">PING</button>
+                  <button type="button" class="seg-btn" data-arp-mode="rnd">RND</button>
+                </div>
+                <button type="button" class="hw-btn hw-btn-sm" id="btn-arp-oct" title="Toggle Arpeggiator Octave Range">1X</button>
+              </div>
+            </div>
+
+            <div class="arp-group overdub-group">
+              <span class="section-legend">STEP WRITE</span>
+              <div class="arp-controls">
+                <button type="button" class="hw-btn hw-btn-toggle" id="btn-step-rec" title="Record played notes live into the Melody sequencer lane">
+                  <span class="led led-vermilion" id="step-rec-led"></span>
+                  <span>OVERDUB</span>
+                </button>
+                <button type="button" class="hw-btn hw-btn-toggle" id="btn-hold" title="Latch held keyboard notes for pads or arpeggiator">
+                  <span class="led led-mint" id="hold-led"></span>
+                  <span>HOLD</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 16-STEP POLYPHONIC SEQUENCER & 4-TRACK DRUM GRID -->
+      <section class="sequencer-section" aria-label="16-Step Sequencer and Drum Machine">
+        <div class="seq-header">
+          <div class="lane-tabs" role="tablist" aria-label="Sequencer Track Lane">
+            <button type="button" class="lane-tab active" data-lane="melody" role="tab" aria-selected="true">
+              <span class="lane-dot dot-vermilion"></span>
+              <span>MELODY</span>
+              <span class="mute-badge" data-mute-badge="melody">M</span>
+            </button>
+            <button type="button" class="lane-tab" data-lane="kick" role="tab" aria-selected="false">
+              <span class="lane-dot dot-cobalt"></span>
+              <span>KICK</span>
+              <span class="mute-badge" data-mute-badge="kick">M</span>
+            </button>
+            <button type="button" class="lane-tab" data-lane="snare" role="tab" aria-selected="false">
+              <span class="lane-dot dot-ochre"></span>
+              <span>SNARE</span>
+              <span class="mute-badge" data-mute-badge="snare">M</span>
+            </button>
+            <button type="button" class="lane-tab" data-lane="hihat" role="tab" aria-selected="false">
+              <span class="lane-dot dot-mint"></span>
+              <span>HI-HAT</span>
+              <span class="mute-badge" data-mute-badge="hihat">M</span>
+            </button>
+            <button type="button" class="lane-tab" data-lane="perc" role="tab" aria-selected="false">
+              <span class="lane-dot dot-ink"></span>
+              <span>PERC</span>
+              <span class="mute-badge" data-mute-badge="perc">M</span>
+            </button>
+          </div>
+
+          <div class="seq-hint" id="seq-hint">CLICK STEP TO TOGGLE &middot; SCROLL OR DRAG PITCH PILL TO TRANSPOSE</div>
+
+          <div class="seq-tools">
+            <button type="button" class="hw-btn hw-btn-sm" id="btn-lane-mute" title="Mute / Unmute Selected Lane">MUTE</button>
+            <button type="button" class="hw-btn hw-btn-sm" id="btn-lane-rand" title="Generate Musical Pattern for Selected Lane">RAND</button>
+            <button type="button" class="hw-btn hw-btn-sm" id="btn-lane-clear" title="Clear Selected Lane">CLEAR</button>
+          </div>
+        </div>
+
+        <div class="step-grid" id="step-grid" role="group" aria-label="16 Sequencer Steps"></div>
+      </section>
+
+      <!-- 4. BOTTOM TACTILE 2-OCTAVE KEYBOARD -->
+      <section class="keyboard-section" aria-label="2-Octave Playable Hardware Keyboard">
+        <div class="kbd-side-panel">
+          <div class="oct-module">
+            <span class="section-legend">OCTAVE</span>
+            <div class="oct-leds" id="oct-leds" aria-label="Octave Shift Indicator">
+              <span data-oct="-2"></span>
+              <span data-oct="-1"></span>
+              <span data-oct="0" class="active"></span>
+              <span data-oct="1"></span>
+              <span data-oct="2"></span>
+            </div>
+            <div class="oct-btns">
+              <button type="button" class="hw-btn hw-btn-sm" id="btn-oct-down" title="Octave Down (Z)">&minus;</button>
+              <span class="oct-readout" id="oct-readout">0</span>
+              <button type="button" class="hw-btn hw-btn-sm" id="btn-oct-up" title="Octave Up (X)">+</button>
+            </div>
+          </div>
+
+          <div class="kbd-legend-card">
+            <span class="section-legend">KEY MAP</span>
+            <p>A–L / W–P : PLAY</p>
+            <p>Z / X : OCTAVE</p>
+            <p>SPACE : PLAY/STOP</p>
+          </div>
+        </div>
+
+        <div class="piano-bed" id="piano-bed">
+          <div class="piano-keys" id="piano-keys"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
